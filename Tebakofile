@@ -156,16 +156,16 @@ runtime:
   # (v2.8.50, fetched 2026-10-21) — one per platform the coverage list
   # above declares (the launcher's windows-ucrt-arm64 asset ships since
   # v2.8.46, so the full temurin surface is pinnable on this line).
-  wrapper_tebako: "2.8.87"
+  wrapper_tebako: "2.8.94"
   wrapper_sha256:
-    macos-arm64: "981b17ba096eb35e36d05915d08cb110a1afd68bd06aff530728d0c2c64aadd7"
-    macos-x86_64: "f292ae3be12fff22ff57b45b3198783e2c6d1c3d98f747d581669dd9b6266654"
-    linux-gnu-x86_64: "ecdbdb619d37f6ebedbd67dcdeb7d62c517e2d3d1005650cb5022c4eeadfb7dc"
-    linux-gnu-arm64: "bdec17c43c02d3d4d42396d6c7f373ad2ff1a2bacbbd0464912e3451a2066170"
-    linux-musl-x86_64: "8d5527d72e38ed28b72384af4538450ec59da39c45ce9990aa3a1a62a3460b59"
-    linux-musl-arm64: "fa14d474de4ce599bd123eef41398f505c493b93bee8789653782140fc938cea"
-    windows-ucrt64: "9f91f5f951ed29f49ef09c5f06c642c79dc6f47430044dd2b9b89bcc5d3d7413"
-    windows-ucrt-arm64: "b73eb224c36693dacf460245e3a5f9167115ff3364983f4f171ad1b24be69dbb"
+    macos-arm64: "2ecad68d34125573634d3e0ff3e530361e17ab1f2d78ad4688a7bc58e6704e48"
+    macos-x86_64: "54241a2dafabca22a5edb6a7c3308b36cf7ab0a881806d058b853b4930590bf1"
+    linux-gnu-x86_64: "e05ac9e6254b193bd75dc2a5fb7d30310aa337f3724858976b875b294f562951"
+    linux-gnu-arm64: "0089987048b98e361910ca5487cb2fdfb63c732a3bed8c189723f1c0339e72cc"
+    linux-musl-x86_64: "11e3c3c7fd830870d13173edb8b09ffb6ca5caf239944948e40ea2ffa1a2fe22"
+    linux-musl-arm64: "a6f4c1d6ebb0a954d267b5c1c946ae1d392469289a0e6faa5fe2c7974695ac41"
+    windows-ucrt64: "2bc05b45068241549553368fe3ce55e3d11ae36c264fa46e041a310e88472fbc"
+    windows-ucrt-arm64: "249ac5dec7f7712f002ee624b777adf00b3f8f84cae60ec07b2bcb04b27e1b2f"
 
 # Factory tools used by tools/build: the tfs CLI (the in-process imager)
 # and tebako-shim (the composed smoke's dispatcher) from the
@@ -194,7 +194,7 @@ runtime:
 # cross-check (the owner release's sidecars included) run unchanged.
 tools:
   repo: "tamatebako/tebako"
-  release: "v2.8.87"
+  release: "v2.8.94"
   # Asset platforms the pinned line ships NO native tebako-shim for (the
   # runtime-own surface). Recipe data, never a code-side guess (spec 00
   # §9): pins.rb skips the shim pin for a listed platform — a NATIVE shim
@@ -204,22 +204,22 @@ tools:
     - windows-ucrt-arm64
   sha256:
     tfs:
-      macos-arm64: "75e54a53f88456dde008c7d9cf64e626897b89c64bf1b3c0e4466b6274377d60"
-      macos-x86_64: "c8dd68434362efde62b1d5d55820b74cfb0fa4081d1d7734f68f86946c6fc12e"
-      linux-gnu-x86_64: "30bf19d50a3985551ce55816ac530d24800d4d08ce4baac50550b93dd137dfa7"
-      linux-gnu-arm64: "27e4c16762c1d15cc1edfb9c1cf0edf52aa761ce3c51d03f3cc032e22cb39574"
-      linux-musl-x86_64: "8fbe44c4daf492f017a30112636e6de8be20b09e108f61aff486a9d0089ad782"
-      linux-musl-arm64: "b6591fb106293cf505f93a56a2fb34c7856b03d249eca9ce476c2691f26f1bbf"
-      windows-ucrt64: "8bb8234de3ae7a9d8b1781114956166fbba3baddd2b8d92b4f780090c4722391"
-      windows-ucrt-arm64: "713d5d86e6dbcbb6f529ff31f6af380fee0fb18ddc495bdec4554411a1a6d35c"
+      macos-arm64: "ad17c85147efedad2a1a6619623fb88a6c9094086bf1dfd8223aefc4b7873f7f"
+      macos-x86_64: "ece228a84b507ace5a440b3d7bb757cad67e40858fddef1253b53343a7527729"
+      linux-gnu-x86_64: "9837ef979e9015526de9db53be22c00ac60aa9de0fe38117a12f3cd4b70f540f"
+      linux-gnu-arm64: "e4fbac339dad742a538b89551bea0287e63f514ebddc7068709882e49cc97c09"
+      linux-musl-x86_64: "b9f1afa1baafd2642a708a0a52224070ef815a26a4ea4017e37b95cf61618d0b"
+      linux-musl-arm64: "f1d3d588504f984946d4a80ba88e643abd3ed97e38d435fbbca320561b1b3594"
+      windows-ucrt64: "aae99b155a0a2b05216a1eed54a79bb3ba3c8bbd050c3c5a7ed3a977a26f4ab3"
+      windows-ucrt-arm64: "9ac16c28622af5d4dcf7dd41e10ac8f69d712792c249fe21c9f09d0506a34699"
     tebako-shim:
-      macos-arm64: "8cc87b2ca00bb6bb269a4cf3700810ebd82951de5a8b5a40703a5fabf59b19cd"
-      macos-x86_64: "110dfee783d19f44cdbd45813bb83f9fddd73a3417d87b52613490a9eff060bf"
-      linux-gnu-x86_64: "8d444e4ccff4739bcd8d7348ae965dea1984455763cfe9f067fffb8461727040"
-      linux-gnu-arm64: "c0cf89e232c9e4c63fdbe65e3f0c06fb77cd07fd6bd12acfac0f9fe45fa02822"
-      linux-musl-x86_64: "fda3b1c47dcaf8c00dcb24cb207edc6a9bff1fda3276701ddc9ced290da9ee2e"
-      linux-musl-arm64: "ea05bfd8b514b2cade096a8631ae4cafa00c5d9a48e56cb10ff4703073fe91c4"
-      windows-ucrt64: "f8b6fccb72e45adbad7e873c7bc5127693ac08562f44f41e60cb0e3da27a1e9f"
+      macos-arm64: "95d5066c9273172347777d99164f3c6f84b45a77f103c9b418f617c7e51ab0f8"
+      macos-x86_64: "1b6a3f2cb60ee28927a82e8fd32c25afbfba0c7896d3cced26dc9b95e3877435"
+      linux-gnu-x86_64: "af55e844e645f97456b909e70e3b6476073bcefc9bb91f6f9d60c4e5609b7868"
+      linux-gnu-arm64: "f5b2ed6d28a03ef6586c9cf0d13c10760c399cd465a685cf839064db9a3ddd37"
+      linux-musl-x86_64: "c5a7ac88a30475f3747f929148b95af2ac80bef22dd714f584509881490b3b29"
+      linux-musl-arm64: "81cd3b201279ee2d712a3061f30e32edde7309148717287abeaadf3b8e26da1d"
+      windows-ucrt64: "4cd732aa1eeef1773bf1132c94e6076100628e569e16c23d85a298c65d1c18a1"
 
 image:
   format: limnifs
