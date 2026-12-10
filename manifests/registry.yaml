@@ -22,6 +22,7 @@ schema_version: 1
 payloads:
 - name: jruby
   kind: runtime
+  engine: ruby
   versions:
   - version: '@@VERSION@@'
     implementation: jruby
