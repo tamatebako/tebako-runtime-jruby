@@ -8,4 +8,6 @@
 #
 # release_tooling: the tamatebako/tebako-release tag the publish and sign
 # jobs run (Gemfile reads this key; one edit bumps the machinery).
-release_tooling: "v0.5.1"
+# v0.5.6: the signing tool comes from the newest tebako release that CARRIES it —
+# never a half-published one (v0.17.23 lost its macOS sign legs to that window).
+release_tooling: "v0.5.6"
