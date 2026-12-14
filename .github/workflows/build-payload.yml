@@ -133,8 +133,11 @@ jobs:
           set -euo pipefail
           mkdir -p .packager
           base="https://github.com/tamatebako/tebako/releases/download/$TEBAKO_RELEASE"
-          curl -sL --fail -o "$TFS_BIN" "$base/$TFS_ASSET"
-          curl -sL --fail -o SHA256SUMS "$base/SHA256SUMS"
+          # One fetch helper: a fresh release's CDN 403/404 is propagation
+          # (read-after-write), retried against a ~10-minute budget; the
+          # completed body is sha-pinned below — terminal on mismatch.
+          "$(pwd)/tools/fetch_release_asset" "$base/$TFS_ASSET" "$TFS_BIN"
+          "$(pwd)/tools/fetch_release_asset" "$base/SHA256SUMS" SHA256SUMS
           echo "$TFS_SHA256  $TFS_BIN" | sha256sum -c -
           # The pin must agree with the release's own sums (both anchored).
           got=$(awk -v a="$TFS_ASSET" '$2 == a {print $1}' SHA256SUMS)
@@ -272,8 +275,11 @@ jobs:
           set -euo pipefail
           mkdir -p .packager
           base="https://github.com/tamatebako/tebako/releases/download/$TEBAKO_RELEASE"
-          curl -sL --fail -o "$TFS_BIN" "$base/$TFS_ASSET"
-          curl -sL --fail -o SHA256SUMS "$base/SHA256SUMS"
+          # One fetch helper: a fresh release's CDN 403/404 is propagation
+          # (read-after-write), retried against a ~10-minute budget; the
+          # completed body is sha-pinned below — terminal on mismatch.
+          "$(pwd)/tools/fetch_release_asset" "$base/$TFS_ASSET" "$TFS_BIN"
+          "$(pwd)/tools/fetch_release_asset" "$base/SHA256SUMS" SHA256SUMS
           echo "$TFS_SHA256  $TFS_BIN" | { sha256sum -c - 2>/dev/null || shasum -a 256 -c -; }
           got=$(awk -v a="$TFS_ASSET" '$2 == a {print $1}' SHA256SUMS)
           [ "$got" = "$TFS_SHA256" ] || { echo "::error::pin mismatch for $TFS_ASSET: Tebakofile=$TFS_SHA256 release=${got:-ABSENT}"; exit 1; }
@@ -297,7 +303,7 @@ jobs:
           set -euo pipefail
           mkdir -p .packager
           base="https://github.com/tamatebako/tebako/releases/download/$WRAPPER_RELEASE"
-          curl -sL --fail -o "$WRAPPER_BIN" "$base/$WRAPPER_ASSET"
+          "$(pwd)/tools/fetch_release_asset" "$base/$WRAPPER_ASSET" "$WRAPPER_BIN"
           echo "$WRAPPER_SHA256  $WRAPPER_BIN" | { sha256sum -c - 2>/dev/null || shasum -a 256 -c -; }
           chmod +x "$WRAPPER_BIN"
           echo "WRAPPER_BIN=$PWD/.packager/tebako-runtime-launcher" >> "$GITHUB_ENV"
@@ -313,8 +319,8 @@ jobs:
           set -euo pipefail
           mkdir -p .packager
           base="https://github.com/tamatebako/tebako/releases/download/$TEBAKO_RELEASE"
-          curl -sL --fail -o .packager/tebako-shim "$base/$TEBAKO_SHIM_ASSET"
-          curl -sL --fail -o SHA256SUMS "$base/SHA256SUMS"
+          "$(pwd)/tools/fetch_release_asset" "$base/$TEBAKO_SHIM_ASSET" .packager/tebako-shim
+          "$(pwd)/tools/fetch_release_asset" "$base/SHA256SUMS" SHA256SUMS
           echo "$TEBAKO_SHIM_SHA256  .packager/tebako-shim" | { sha256sum -c - 2>/dev/null || shasum -a 256 -c -; }
           got=$(awk -v a="$TEBAKO_SHIM_ASSET" '$2 == a {print $1}' SHA256SUMS)
           [ "$got" = "$TEBAKO_SHIM_SHA256" ] || { echo "::error::pin mismatch for $TEBAKO_SHIM_ASSET: Tebakofile=$TEBAKO_SHIM_SHA256 release=${got:-ABSENT}"; exit 1; }
