@@ -687,10 +687,19 @@ jobs:
           mkdir -p out/image
           mv out/image-universal/* out/image/
           rmdir out/image-universal
-      # The runtime release flow (spec 28 §6): the tag IS the tebako
-      # product line (v<line>, the trr convention — the resolver's
-      # {base}/v<tebako_version>/<asset> URL shape answers it). jruby has
-      # ONE flavor on ONE line — a tag ships everything here.
+      # The publish guard before any mutation: the tag grammar and its
+      # flavor mapping (spec 13 §4a). v<line> or v<line>-<N> (N >= 2);
+      # the serial is ignored for the mapping, and a tag whose line
+      # matches zero flavors — or two same-identity flavors — is refused
+      # by name before this job creates or uploads a release asset.
+      - name: Guard — the tag IS the tebako product line
+        shell: bash
+        run: ruby tools/release_tag.rb guard "$GITHUB_REF_NAME"
+      # The runtime release flow (spec 13 §4a; spec 28 §6 rides it): the
+      # tag's LINE IS the tebako product line (v<line> or v<line>-<N>,
+      # the trr convention — the resolver's {base}/<tag>/<asset> URL
+      # shape answers the full tag). jruby has ONE flavor on ONE line —
+      # a tag ships everything here.
       - name: Read the toolchain pins (Tebakofile is the SSOT)
         run: ruby tools/pins.rb macos-arm64 jvm --env >> "$GITHUB_ENV"
       - name: Create the release + upload the runtime pair assets
@@ -799,10 +808,12 @@ jobs:
           TEBAKO_RELEASE_SIGNING_KEY: ${{ secrets.TEBAKO_RELEASE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          # The tag IS the line here; the machinery derives v<VERSION> when
-          # no explicit tag is given, so both spellings are passed.
+          # The tag carries the line and the optional serial (spec 13
+          # §4a): the machinery targets the FULL tag while the bare
+          # version is the LINE.
+          line="$(ruby tools/release_tag.rb line "$GITHUB_REF_NAME")"
           TEBAKO_RELEASE_TAG="$GITHUB_REF_NAME"
-          TEBAKO_VERSION="${GITHUB_REF_NAME#v}"
+          TEBAKO_VERSION="$line"
           export TEBAKO_RELEASE_TAG TEBAKO_VERSION
           bundle exec tebako-release sign
 
