@@ -25,6 +25,14 @@ follows the pinned owner release's own era — `Tebakofile`'s
 `owner_smoke` block gains an `implementation` key when its pin moves to
 a release whose assets carry the segment.
 
+Release tags follow spec 13 §4a: `v<tebako-line>` for the line's first
+release, or `v<tebako-line>-<N>` (`N` digits ≥ 2) for a later release on
+the same line — the tag IS the tebako line the pair builds against, and
+the serial rides the tag only (never the pin, asset stem, or store id).
+A release-monitor bump merged to main mints the next tag on its line
+(tag-on-merge) and publishes through the tag-push build; a tools-pin
+roll changes the line's tooling and mints no tag.
+
 ## The macOS dyld plane (tebako#1117)
 
 The hardened runtime strips `DYLD_INSERT_LIBRARIES` at exec on macOS 14
