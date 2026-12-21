@@ -14,7 +14,7 @@ schema_version: 1
 # mirrors resolution fields only): it lives in the release shard (the
 # shim's plan-time read) and the in-image manifest (the authority).
 # Platform matrix: the temurin owner coverage IS the coverage —
-# tamatebako/tebako-runtime-openjdk v2.8.50 ships all eight temurin legs,
+# tamatebako/tebako-runtime-openjdk v2.8.104 ships all eight temurin legs,
 # and this entry declares exactly those rows (graalvm CE ships no
 # macos-x86_64 / windows-aarch64 upstream; jruby's owner edge is the
 # default temurin flavor). Every row names the SAME universal artifact —

@@ -53,12 +53,12 @@ no insertion-dependent core IO at any layer:
   host-IO binding, whose survival is governed by TEMURIN's own
   signature — verified carrying
   `com.apple.security.cs.allow-dyld-environment-variables` (Eclipse
-  Foundation JCDTMS22B4) on the materialized 21.0.12 home.
+  Foundation JCDTMS22B4) on the materialized 21.0.12.1 home.
 - This repo's own image declares NO `preload_shim` and NO interpreter
   (spec 33 §5) — it never execs a process of its own, so there is no
   tebako-signed insertion target to strip. Proven on darwin-23
   (macOS 14.1.1 arm64): the published v2.8.60 jruby image composed on
-  the published temurin 2.8.50 owner boots the JVM and runs jruby
+  the published temurin 2.8.104 owner boots the JVM and runs jruby
   from the materialized home.
 
 The grant question reopens only if a shape change ever makes a

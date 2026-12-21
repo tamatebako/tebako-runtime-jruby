@@ -3,7 +3,7 @@ name: build-payload
 # tags) publish. spec 33's runtime-on-runtime form: the env image is the
 # jruby home (bytecode + every platform's jffi stub — ONE universal
 # asset), composed ON the published temurin java owner at dispatch.
-# The pair matrix is the temurin owner's full v2.8.50 surface (eight
+# The pair matrix is the temurin owner's full v2.8.104 surface (eight
 # triplets — the recipe's flavors.jvm.platforms is the SSOT): musl legs
 # smoke inside the leg's tpkg-builder container, windows legs are
 # runner-native, and the win-arm64 leg waives the shim-driven smokes —
@@ -194,7 +194,7 @@ jobs:
         # container). The matrix MIRRORS Tebakofile's flavors.jvm.platforms
         # coverage (the recipe is the SSOT; the registry rows name the same
         # list) — the full temurin owner surface the openjdk factory ships
-        # at v2.8.50. The musl legs run their smokes INSIDE the leg's
+        # at v2.8.104. The musl legs run their smokes INSIDE the leg's
         # tpkg-builder container (alpine, musl libc — the pinned musl
         # binaries + the owner JRE execute only there; the sibling
         # factories' container-leg grammar) while the fetches stay on the
