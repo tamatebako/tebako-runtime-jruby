@@ -24,9 +24,11 @@ name: build-payload
 # jruby → temurin owner) + the cext negative cell (a native-abi payload
 # fails by name at dispatch — the shard's abi:"none" sentinel); the two
 # shim-driven cells are waived on a leg whose platform the pinned line
-# ships no dispatcher for (the win-arm64 leg — see the matrix comment). The publish job uploads all of it, derives the monoliths
-# (manifest.json + SHA256SUMS.txt, trr#140) from the shards + sidecars,
-# renders the registry entry from manifests/registry.yaml, and lands it
+# ships no dispatcher for (the win-arm64 leg — see the matrix comment).
+# The publish job uploads all of it as write-once names (the per-package
+# .manifest.json shard IS the release-index entry; the monoliths are
+# NEVER release assets, spec 13 §2a / tamatebako/tebako#1323), renders
+# the registry entry from manifests/registry.yaml, and lands it
 # by bot PR. The bot PR rides the tebako-fleet App's installation token
 # (tebako#686, tebako-release#3): a GITHUB_TOKEN-authored PR never
 # triggers pull_request workflows, so its checks would pend forever and
@@ -709,7 +711,7 @@ jobs:
           tag="${{ github.ref_name }}"
           gh release create "$tag" --repo tamatebako/tebako-runtime-jruby \
             --title "$tag — tebako-runtime jruby (JRuby $PKG_VERSION, universal image on the java owner)" \
-            --notes "tebako ruby:jruby runtime (spec 33 on_runtime): ONE universal env image + the per-triplet wrapper exe; manifest.json is the release index, SHA256SUMS.txt the trust anchor." \
+            --notes "tebako ruby:jruby runtime (spec 33 on_runtime): ONE universal env image + the per-triplet wrapper exe. Every asset carries its write-once .sha256 sidecar (the trust anchor) and sits beside its <stem>.manifest.json shard; there is no aggregate manifest.json / SHA256SUMS.txt — the published asset set plus the per-package shards is the index (spec 13 §2a)." \
             || gh release view "$tag" --repo tamatebako/tebako-runtime-jruby > /dev/null
 
           # Skip-if-current upload (tebako-runtime-ruby#189's wedge
@@ -757,31 +759,6 @@ jobs:
             upload_write_once "$dir/$exe.sha256"
             upload_write_once "$shard"
           done
-      - name: Derive + upload the monoliths (manifest.json + SHA256SUMS.txt)
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="${{ github.ref_name }}"
-          ruby -rjson -e 'puts JSON.pretty_generate(ARGV.sort.map { |f| JSON.parse(File.read(f)) })' \
-            out/pair-*/tebako-runtime-*.manifest.json > manifest.json
-          cat out/pair-*/tebako-runtime-*.sha256 \
-              "out/image/$RUNTIME_IMAGE_STEM.tfs.sha256" \
-              "out/image/$RUNTIME_IMAGE_STEM.tfs.blksum.json.sha256" > SHA256SUMS.txt
-          # The derived monoliths are metadata — pure functions of the
-          # served shards — so a drifted one is debris and replaces (a
-          # single-asset replace is the probe-proven safe case; the wedge
-          # is the BULK delete). Already-current skips.
-          for mono in manifest.json SHA256SUMS.txt; do
-            want="$(shasum -a 256 "$mono" | cut -d' ' -f1)"
-            have="$(gh api "repos/tamatebako/tebako-runtime-jruby/releases/tags/$tag" \
-              --jq ".assets[] | select(.name == \"$mono\") | .digest" | sed 's/^sha256://')"
-            if [ "$have" = "$want" ]; then
-              echo "$mono is already current on the release — skipping"
-            else
-              gh release upload --clobber "$tag" --repo tamatebako/tebako-runtime-jruby "$mono"
-            fi
-          done
-
       # Signing parity with the sibling runtime factories (spec 09 §5):
       # every served name carries a detached `.asc`, signed by the ONE
       # release machinery (tebako-release) over the bytes the release
@@ -817,13 +794,53 @@ jobs:
           export TEBAKO_RELEASE_TAG TEBAKO_VERSION
           bundle exec tebako-release sign
 
+      # tamatebako/tebako#1323's gate: the release is self-describing and
+      # carries no legacy monolith. Every published asset (the payloads,
+      # the blksum sidecar, the .sha256 sidecars and the package shards)
+      # carries its detached .asc when signing is armed, every payload/
+      # document asset has its write-once `<asset>.sha256` sidecar beside
+      # it, and the retired aggregate names (manifest.json, SHA256SUMS.txt)
+      # are never release assets (spec 13 §2a). A gap fails the job
+      # BEFORE provenance and the registry render.
+      - name: Gate — no monoliths, every asset self-describing
+        if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ steps.fleet.outputs.token }}
+          GH_TOKEN: ${{ steps.fleet.outputs.token }}
+          TEBAKO_RELEASE_SIGNING_ENABLED: ${{ vars.TEBAKO_RELEASE_SIGNING_ENABLED }}
+        run: |
+          set -euo pipefail
+          assets="$RUNNER_TEMP/assets.txt"
+          gh release view "$GITHUB_REF_NAME" --repo tamatebako/tebako-runtime-jruby \
+            --json assets --jq '.assets[].name' | sort > "$assets"
+          failed=0
+          for forbidden in manifest.json SHA256SUMS SHA256SUMS.txt; do
+            if grep -Fxq "$forbidden" "$assets"; then
+              echo "::error::$forbidden is present on $GITHUB_REF_NAME — the monoliths are NEVER release assets (spec 13 §2a)"
+              failed=1
+            fi
+          done
+          while IFS= read -r name; do
+            case "$name" in *.asc) continue ;; esac
+            if [ "${TEBAKO_RELEASE_SIGNING_ENABLED:-}" = "true" ] && ! grep -Fxq "$name.asc" "$assets"; then
+              echo "::error::$name carries no detached .asc — signing is armed (spec 09 §5)"
+              failed=1
+            fi
+            case "$name" in *.sha256|*.manifest.json) continue ;; esac
+            if ! grep -Fxq "$name.sha256" "$assets"; then
+              echo "::error::$name carries no .sha256 sidecar — every published asset must be self-describing"
+              failed=1
+            fi
+          done < "$assets"
+          [ "$failed" = "0" ]
+
       # SLSA L3 provenance over the exact bytes this tag ships — the
       # universal image + its sidecar, each triplet's wrapper exe +
-      # sidecar + shard, and the manifest.json + SHA256SUMS.txt trust
-      # anchors. The staging copy mirrors the upload loops' name lists
-      # verbatim, so the non-shipped sibling payload-*.yaml files are
-      # never attested. Gated with the job (tag runs only — push/PR runs
-      # never attest).
+      # sidecar + shard. The staging copy mirrors the upload loops' name
+      # lists verbatim, so the non-shipped sibling payload-*.yaml files
+      # are never attested. Gated with the job (tag runs only — push/PR
+      # runs never attest).
       - name: Stage the attestation subjects (the exact served names)
         if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
         shell: bash
@@ -840,7 +857,6 @@ jobs:
             [ -f "$dir/$exe" ] || exe="$stem.exe"
             cp "$dir/$exe" "$dir/$exe.sha256" "$shard" attest-staging/
           done
-          cp manifest.json SHA256SUMS.txt attest-staging/
       # The detached signatures are part of what this tag ships, so they
       # are attested with the rest — read back from the release (the signer
       # converged them there; it keeps no second copy) and only when the
