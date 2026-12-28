@@ -33,6 +33,10 @@ A release-monitor bump merged to main mints the next tag on its line
 (tag-on-merge) and publishes through the tag-push build; a tools-pin
 roll changes the line's tooling and mints no tag.
 
+Each shard's additive `capabilities` array (spec 13 §2a, tebako#1347) is
+computed for the leg: `jit` (the JVM), `musl` on the musl legs, and
+`windows_signed` when the sign gate armed Authenticode (spec 34 §4).
+
 ## The macOS dyld plane (tebako#1117)
 
 The hardened runtime strips `DYLD_INSERT_LIBRARIES` at exec on macOS 14
