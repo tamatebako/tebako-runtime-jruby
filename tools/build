@@ -490,11 +490,27 @@ else
   printf '%s  %s\n' "$blk_sha" "$IMAGE_STEM.tfs.blksum.json" > "$BLK.sha256"
   echo "blksum: $BLK (sha256 verified against the image leg's sidecar)"
 
-  # capabilities: display metadata (the versions catalog's chip axis),
-  # never a selector axis — jruby's JIT is off-by-default, nothing to advertise.
+  # The capability declaration (spec 13 §2a, tebako#1347): the fixed
+  # vocabulary is zjit | yjit | jit | free_threaded | musl | sdk |
+  # windows_signed; readers ignore strings outside it, so emit only what
+  # THIS leg's build actually ships. The JVM carries its JIT; a musl leg
+  # is musl with no glibc; windows_signed mirrors the Authenticode armed
+  # state the sign gate reports (spec 34 §4).
   step "the release shard (<stem>.manifest.json — image.filename = the UNIVERSAL asset)"
   ARCHIVE_NAME="$(basename "$URL")"
   RELEASE_REF="${GITHUB_REF_NAME:-local}"
+  CAPABILITIES=""
+  add_capability() { CAPABILITIES="${CAPABILITIES:+$CAPABILITIES, }\"$1\""; }
+  add_capability jit
+  case "$ASSET_PLATFORM $TRIPLET" in
+    *musl*) add_capability musl ;;
+  esac
+  case "$ASSET_PLATFORM" in
+    windows*)
+      if [ "${WINDOWS_SIGNED:-false}" = "true" ]; then add_capability windows_signed; fi
+      ;;
+  esac
+  CAPABILITIES="[$CAPABILITIES]"
   # The shard mirrors the on_runtime edge for the shim's plan-time read
   # (spec 33 §2; the in-image block stays the authority — the driver
   # cross-checks). jruby's edge carries NO implementation (any java >=
@@ -511,7 +527,7 @@ else
   "ruby_version": "$VERSION",
   "implementation": "$IMPLEMENTATION",
   "platform": "$ASSET_PLATFORM",
-  "capabilities": [],
+  "capabilities": $CAPABILITIES,
   "abi": "none",
   "filename": "$STEM$EXE_SUFFIX",
   "sha256": "$exe_sha",

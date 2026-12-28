@@ -590,6 +590,9 @@ jobs:
           TFS_CLI: .packager/tfs${{ matrix.platform.exe_suffix }}
           IMAGE_TARBALL: out/image
           CONTAINER: ${{ matrix.platform.container }}
+          # The per-leg Authenticode state the sign gate reported (spec 34
+          # §4): tools/build declares windows_signed only when armed.
+          WINDOWS_SIGNED: ${{ steps.signgate.outputs.armed }}
         # WRAPPER_BIN / SHIM_BIN (the fetch steps) and the OWNER_*/DEP_*
         # composed-smoke pins (pins.rb) flow through $GITHUB_ENV — process
         # env, not the static env: context.
